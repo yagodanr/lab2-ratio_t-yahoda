@@ -64,6 +64,15 @@ add_executable(${PROJECT_NAME} tests/test_ratio_t.cpp
 		src/ratio_t.cpp
 )
 
+add_executable(benchmark-simd src/benchmark.cpp src/benchmark_logger.cpp src/ratio_t.cpp)
+target_compile_definitions(benchmark-simd PRIVATE ENABLE_SIMD)
+target_compile_options(benchmark-simd
+		PRIVATE
+		-O0
+		-msse4.1
+)
+
+
 target_link_libraries(${PROJECT_NAME} GTest::gtest GTest::gtest_main)
 
 #! Put path to your project headers

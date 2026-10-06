@@ -4,6 +4,9 @@
 #include <cmath>
 #include <cstdint>
 #include <limits>
+#if defined(ENABLE_SIMD) && defined(__SSE4_1__)
+#include <immintrin.h>
+#endif
 
 static int32_t gcd(int32_t a, int32_t b) {
     while (b != 0) {
@@ -119,12 +122,43 @@ ratio_t::ratio_t(double ratio) {
 
 }
 
-ratio_t &ratio_t::operator*=(ratio_t const &rhs) {
+
+ratio_t& ratio_t::operator*=(ratio_t const& rhs)
+{
+#if defined(ENABLE_SIMD) && defined(__SSE4_1__)
+
+    const __m128i lhs_values = _mm_set_epi32(
+        0,
+        0,
+        denominator_,
+        numerator_
+    );
+
+    const __m128i rhs_values = _mm_set_epi32(
+        0,
+        0,
+        rhs.denominator_,
+        rhs.numerator_
+    );
+
+    const __m128i result =
+        _mm_mullo_epi32(lhs_values, rhs_values);
+
+    numerator_ = _mm_extract_epi32(result, 0);
+    denominator_ = _mm_extract_epi32(result, 1);
+
+#else
+
     numerator_ *= rhs.numerator_;
     denominator_ *= rhs.denominator_;
+
+#endif
+
     reduceRatio();
+
     return *this;
 }
+
 
 ratio_t &ratio_t::operator/=(ratio_t const &rhs) {
     numerator_ *= rhs.denominator_;
