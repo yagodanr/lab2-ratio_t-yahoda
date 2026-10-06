@@ -672,3 +672,150 @@ TEST(RatioDoubleConstructorTest, ConvertsThird)
   EXPECT_EQ(ratio.get_numerator(), 1);
   EXPECT_EQ(ratio.get_denominator(), 3);
 }
+
+// -----------------------------------------------------------------------------
+// abs()
+// -----------------------------------------------------------------------------
+
+TEST(RatioMathTest, AbsKeepsPositiveValue)
+{
+  ratio_t result = abs(ratio_t(3, 4));
+
+  EXPECT_EQ(result.get_numerator(), 3);
+  EXPECT_EQ(result.get_denominator(), 4);
+}
+
+TEST(RatioMathTest, AbsMakesNegativeValuePositive)
+{
+  ratio_t result = abs(ratio_t(-3, 4));
+
+  EXPECT_EQ(result.get_numerator(), 3);
+  EXPECT_EQ(result.get_denominator(), 4);
+}
+
+TEST(RatioMathTest, AbsOfZeroIsZero)
+{
+  ratio_t result = abs(ratio_t(0, 5));
+
+  EXPECT_EQ(result.get_numerator(), 0);
+  EXPECT_EQ(result.get_denominator(), 1);
+}
+
+
+// -----------------------------------------------------------------------------
+// pow()
+// -----------------------------------------------------------------------------
+
+TEST(RatioMathTest, PowPositiveExponent)
+{
+  ratio_t result = pow(ratio_t(2, 3), 3);
+
+  EXPECT_EQ(result.get_numerator(), 8);
+  EXPECT_EQ(result.get_denominator(), 27);
+}
+
+TEST(RatioMathTest, PowZeroExponent)
+{
+  ratio_t result = pow(ratio_t(5, 7), 0);
+
+  EXPECT_EQ(result.get_numerator(), 1);
+  EXPECT_EQ(result.get_denominator(), 1);
+}
+
+TEST(RatioMathTest, PowNegativeBaseOddExponent)
+{
+  ratio_t result = pow(ratio_t(-2, 3), 3);
+
+  EXPECT_EQ(result.get_numerator(), -8);
+  EXPECT_EQ(result.get_denominator(), 27);
+}
+
+TEST(RatioMathTest, PowNegativeBaseEvenExponent)
+{
+  ratio_t result = pow(ratio_t(-2, 3), 2);
+
+  EXPECT_EQ(result.get_numerator(), 4);
+  EXPECT_EQ(result.get_denominator(), 9);
+}
+
+TEST(RatioMathTest, PowReducesResult)
+{
+  ratio_t result = pow(ratio_t(4, 6), 2);
+
+  EXPECT_EQ(result.get_numerator(), 4);
+  EXPECT_EQ(result.get_denominator(), 9);
+}
+
+
+// -----------------------------------------------------------------------------
+// floor()
+// -----------------------------------------------------------------------------
+
+TEST(RatioMathTest, FloorPositiveFraction)
+{
+  ratio_t result = floor(ratio_t(7, 3));
+
+  EXPECT_EQ(result.get_numerator(), 2);
+  EXPECT_EQ(result.get_denominator(), 1);
+}
+
+TEST(RatioMathTest, FloorNegativeFraction)
+{
+  ratio_t result = floor(ratio_t(-7, 3));
+
+  EXPECT_EQ(result.get_numerator(), -3);
+  EXPECT_EQ(result.get_denominator(), 1);
+}
+
+TEST(RatioMathTest, FloorIntegerValue)
+{
+  ratio_t result = floor(ratio_t(6, 3));
+
+  EXPECT_EQ(result.get_numerator(), 2);
+  EXPECT_EQ(result.get_denominator(), 1);
+}
+
+TEST(RatioMathTest, FloorZero)
+{
+  ratio_t result = floor(ratio_t(0, 3));
+
+  EXPECT_EQ(result.get_numerator(), 0);
+  EXPECT_EQ(result.get_denominator(), 1);
+}
+
+
+// -----------------------------------------------------------------------------
+// ceil()
+// -----------------------------------------------------------------------------
+
+TEST(RatioMathTest, CeilPositiveFraction)
+{
+  ratio_t result = ceil(ratio_t(7, 3));
+
+  EXPECT_EQ(result.get_numerator(), 3);
+  EXPECT_EQ(result.get_denominator(), 1);
+}
+
+TEST(RatioMathTest, CeilNegativeFraction)
+{
+  ratio_t result = ceil(ratio_t(-7, 3));
+
+  EXPECT_EQ(result.get_numerator(), -2);
+  EXPECT_EQ(result.get_denominator(), 1);
+}
+
+TEST(RatioMathTest, CeilIntegerValue)
+{
+  ratio_t result = ceil(ratio_t(6, 3));
+
+  EXPECT_EQ(result.get_numerator(), 2);
+  EXPECT_EQ(result.get_denominator(), 1);
+}
+
+TEST(RatioMathTest, CeilZero)
+{
+  ratio_t result = ceil(ratio_t(0, 3));
+
+  EXPECT_EQ(result.get_numerator(), 0);
+  EXPECT_EQ(result.get_denominator(), 1);
+}

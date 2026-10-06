@@ -181,3 +181,55 @@ ratio_t operator/(ratio_t lhs, ratio_t const &rhs) {
 bool operator==(ratio_t const &lhs, ratio_t const &rhs) {
     return lhs.get_numerator() == rhs.get_numerator() && lhs.get_denominator() == rhs.get_denominator();
 }
+
+
+ratio_t abs(ratio_t const& rhs)
+{
+    return {
+        std::abs(rhs.get_numerator()),
+        rhs.get_denominator()
+    };
+}
+
+
+ratio_t pow(ratio_t const& rhs, uint32_t const& power)
+{
+    int32_t numerator = rhs.get_numerator();
+    int32_t denominator = rhs.get_denominator();
+    return {
+        static_cast<int32_t>(std::pow(numerator, power)),
+        static_cast<int32_t>(std::pow(denominator, power))
+    };
+}
+
+
+ratio_t floor(ratio_t const& ratio)
+{
+    const std::int32_t numerator = ratio.get_numerator();
+    const std::int32_t denominator = ratio.get_denominator();
+
+    std::int32_t quotient = numerator / denominator;
+    const std::int32_t remainder = numerator % denominator;
+
+    if (remainder != 0 && numerator < 0) {
+        --quotient;
+    }
+
+    return {quotient, 1};
+}
+
+
+ratio_t ceil(ratio_t const& ratio)
+{
+    const std::int32_t numerator = ratio.get_numerator();
+    const std::int32_t denominator = ratio.get_denominator();
+
+    std::int32_t quotient = numerator / denominator;
+    const std::int32_t remainder = numerator % denominator;
+
+    if (remainder != 0 && numerator > 0) {
+        ++quotient;
+    }
+
+    return {quotient, 1};
+}

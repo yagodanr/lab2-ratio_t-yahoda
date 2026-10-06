@@ -18,7 +18,7 @@ public:
     [[nodiscard]] inline int32_t get_numerator() const {
         return numerator_;
     }
-    [[nodiscard]]inline int32_t get_denominator() const {
+    [[nodiscard]] inline int32_t get_denominator() const {
         return denominator_;
     }
 private:
@@ -34,6 +34,11 @@ ratio_t operator/(ratio_t lhs, ratio_t const& rhs);
 
 
 bool operator==(ratio_t const& lhs, ratio_t const& rhs);
+
+ratio_t abs(ratio_t const& rhs);
+ratio_t pow(ratio_t const& rhs, uint32_t const& power);
+ratio_t floor(ratio_t const& rhs);
+ratio_t ceil(ratio_t const& rhs);
 
 
 
