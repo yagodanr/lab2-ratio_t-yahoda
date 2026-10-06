@@ -1,7 +1,9 @@
 #include "ratio_t.h"
 
 #include <iostream>
-#include <ostream>
+#include <cmath>
+#include <cstdint>
+#include <limits>
 
 static int32_t gcd(int32_t a, int32_t b) {
     while (b != 0) {
@@ -33,6 +35,88 @@ void ratio_t::reduceRatio() {
         denominator_ = -denominator_;
         numerator_ = -numerator_;
     }
+}
+
+ratio_t::ratio_t(double ratio) {
+    if (std::isnan(ratio)) {
+        numerator_ = 0;
+        denominator_ = 0;
+        return;
+    }
+
+    if (std::isinf(ratio)) {
+        numerator_ = std::signbit(ratio) ? -1 : 1;
+        denominator_ = 0;
+        return;
+    }
+
+    if (ratio == 0.0) {
+        numerator_ = 0;
+        denominator_ = 1;
+        return;
+    }
+
+    constexpr int64_t kMaxValue = std::numeric_limits<int32_t>::max();
+    constexpr int64_t kMaxDenominator = 1'000'000;
+
+    const bool negative = ratio < 0.0;
+    double value = std::abs(ratio);
+
+    // Continued fraction convergents:
+    //
+    // p[-2] = 0, p[-1] = 1
+    // q[-2] = 1, q[-1] = 0
+    int64_t previous_numerator = 0;
+    int64_t numerator = 1;
+
+    int64_t previous_denominator = 1;
+    int64_t denominator = 0;
+
+    while (true) {
+        const auto integer_part = static_cast<int64_t>(std::floor(value));
+
+        if (integer_part > kMaxValue) {
+            break;
+        }
+
+        const int64_t next_numerator =
+            integer_part * numerator + previous_numerator;
+        const int64_t next_denominator =
+            integer_part * denominator + previous_denominator;
+
+        if (next_numerator > kMaxValue ||
+            next_denominator > kMaxDenominator) {
+            break;
+        }
+
+
+
+        previous_numerator = numerator;
+        numerator = next_numerator;
+
+        previous_denominator = denominator;
+        denominator = next_denominator;
+
+        const double fractional_part = value - integer_part;
+
+        if (fractional_part <
+            std::numeric_limits<double>::epsilon()) {
+            break;
+            }
+
+        value = 1.0 / fractional_part;
+    }
+
+    if (denominator == 0) {
+        throw std::overflow_error("ratio_t: double is out of int32_t range");
+    }
+
+    numerator_ = static_cast<int32_t>(
+        negative ? -numerator : numerator);
+    denominator_ = static_cast<int32_t>(denominator);
+
+    reduceRatio();
+
 }
 
 ratio_t &ratio_t::operator*=(ratio_t const &rhs) {
@@ -70,4 +154,30 @@ ratio_t &ratio_t::operator-=(ratio_t const &rhs) {
     numerator_ -= num_;
     reduceRatio();
     return *this;
+}
+
+
+ratio_t operator+(ratio_t lhs, ratio_t const &rhs) {
+    lhs += rhs;
+    return lhs;
+}
+
+
+ratio_t operator-(ratio_t lhs, ratio_t const &rhs) {
+    lhs -= rhs;
+    return lhs;
+}
+
+ratio_t operator*(ratio_t lhs, ratio_t const &rhs) {
+    lhs *= rhs;
+    return lhs;
+}
+
+ratio_t operator/(ratio_t lhs, ratio_t const &rhs) {
+    lhs /= rhs;
+    return lhs;
+}
+
+bool operator==(ratio_t const &lhs, ratio_t const &rhs) {
+    return lhs.get_numerator() == rhs.get_numerator() && lhs.get_denominator() == rhs.get_denominator();
 }
